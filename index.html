@@ -17,56 +17,55 @@
     }
 
     /* iPad大画面対応：スロット筐体をエフェクト用Canvas(z-index: 10)より手前に出すため z-index: 20 を明示 */
+    /* 📌 【改善】ご要望に合わせて、筐体の背景色を完全に真っ白（#ffffff）に設定しました */
     .reel-container {
       position: relative;
-      background: #ffffff;
-      border: 1px solid #f1f5f9;
+      background: #ffffff; 
+      border: none !important;
       border-radius: 32px;
-      box-shadow: 0 15px 40px -15px rgba(0, 0, 0, 0.06);
+      box-shadow: none !important;
       z-index: 20;
+      transition: background-color 0.5s ease;
     }
 
     /* 前兆時の赤オーラアニメーション */
+    /* 📌 【改善】初期状態の真っ白背景から、じわりと赤前兆（#fee2e2）へ美しく点滅するフラットオーラ演出 */
     .aura-active {
       animation: red-glow 1.8s infinite ease-in-out;
-      border-color: rgba(239, 68, 68, 0.4) !important;
+      border: none !important;
     }
 
     @keyframes red-glow {
       0%, 100% {
-        box-shadow: 0 0 25px rgba(239, 68, 68, 0.15), 0 15px 40px -15px rgba(0, 0, 0, 0.06);
+        background-color: #ffffff;
       }
       50% {
-        box-shadow: 0 0 50px rgba(239, 68, 68, 0.5), 0 15px 40px -15px rgba(239, 68, 68, 0.1);
+        background-color: #fee2e2; 
       }
     }
 
-    /* 【リアル3行コンパクト表示】リール窓の縦幅を 300px（1マス100px×3行）に完全に固定 */
+    /* 📌 リール窓の縦幅を 360px（1マス120px×3行）に完全に固定してスケールアップ */
     .reel-window {
-      height: 300px;
+      height: 360px;
       overflow: hidden;
       position: relative;
       box-sizing: border-box;
     }
 
-    /* 【立体3Dドラムフェードマスク】
-      上段・下段の出目がジャスト半分（50% ＝ 50px分）完全に消え去るように再計算。
-      中央（中段）の当選シンボルの描画範囲（100px〜200px）には、1ピクセルもグラデーションが干渉しません。
-      これにより、中央 of 出目は圧倒的にクリアに輝き、常に窓の物理的など真ん中（中心）に完璧に整列します。
-    */
+    /* 📌 中央（中段）の当選シンボルの描画範囲に合わせてフェードマスクの高さを120pxに調整 */
     .reel-window::before {
       content: '';
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
-      height: 100px; /* 上段（0px〜100px）全体をカバー */
+      height: 120px; /* 上段（0px〜120px）全体をカバー */
       background: linear-gradient(to bottom, 
         rgba(255, 255, 255, 1) 0%, 
         rgba(255, 255, 255, 1) 15%, /* 窓の天面から15pxまでは完全に遮蔽 */
         rgba(255, 255, 255, 0.75) 45%, /* 上段の出目の上半分が霧のように美しくフェードアウト */
         rgba(255, 255, 255, 0.35) 75%, /* 下半分に差し掛かるにつれて透明度が上がり、出目が見えてくる */
-        rgba(255, 255, 255, 0) 100% /* 中段の開始ライン（100px）で完全透明 */
+        rgba(255, 255, 255, 0) 100% /* 中段の開始ライン（120px）で完全透明 */
       );
       z-index: 10; /* リール帯(z-index: 1)より手前、TAPボタン等(z-index: 40)より奥 */
       pointer-events: none;
@@ -77,13 +76,13 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 100px; /* 下段（200px〜300px）全体をカバー */
+      height: 120px; /* 下段（240px〜360px）全体をカバー */
       background: linear-gradient(to top, 
         rgba(255, 255, 255, 1) 0%, 
         rgba(255, 255, 255, 1) 15%, /* 窓の底面から15pxまでは完全に遮蔽 */
         rgba(255, 255, 255, 0.75) 45%, /* 下段の出目の下半分が霧のように美しくフェードアウト */
         rgba(255, 255, 255, 0.35) 75%, /* 上半分に向けて出目が見えてくる */
-        rgba(255, 255, 255, 0) 100% /* 中段 of 終了ライン（200px）で完全透明 */
+        rgba(255, 255, 255, 0) 100% /* 中段 of 終了ライン（240px）で完全透明 */
       );
       z-index: 10;
       pointer-events: none;
@@ -98,7 +97,6 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      z-index: 1;
     }
 
     /* リール帯の中のテキストや画像はクリックイベントを完全に透過させる */
@@ -106,31 +104,31 @@
       pointer-events: none !important;
     }
 
-    /* 【上から下へ回転】高速回転アニメーション（8コマ分: 800px スライドしてシームレスに無限ループ。おかしな空白を完全排除） */
+    /* 📌 120pxセルサイズ化に合わせて、無限回転の往復距離を 120px * 8コマ分 ＝ 960px に最適化 */
     .reel-spinning {
       animation: reel-loop-anim-down 0.28s infinite linear;
     }
 
     @keyframes reel-loop-anim-down {
-      0% { transform: translateY(-800px); } /* 100px * 8コマ分 ＝ ジャスト 800px に修正 */
+      0% { transform: translateY(-960px); }
       100% { transform: translateY(0); }
     }
 
-    /* 停止時の心地よい弾むイージング（DOTweenのOutBackを再現） */
+    /* 停止時の心地よい弾むイージング（DOTween of OutBackを再現） */
     .reel-bounce-stop {
       transition: transform 0.48s cubic-bezier(0.175, 0.885, 0.32, 1.25);
     }
 
-    /* 境界画像・線のスタイリング（高さを窓と同じ300pxにし、3Dフェードと一体化させて実機感を追求） */
+    /* 📌 リール窓の高さ（360px）に合わせてドットライン境界の縦幅を調整 */
     .reel-divider {
       width: 20px; /* ドットが潰れないように少し幅を確保 */
-      height: 300px; /* リール窓いっぱいの高さに調整 */
+      height: 360px; /* リール窓いっぱいの高さに調整 */
       align-self: center;
       background-size: contain; /* アスペクト比を保ってきれいに表示 */
       background-repeat: no-repeat;
       background-position: center;
       z-index: 2;
-      /* 【フォールバック】画像がない時も、CSSグラデーションで「line_real.png」風の黒ドットを自動生成 */
+      /* 【フォールバック】画像がない時も、CSSグラデーションで「line_real.png」風 of 黒ドットを自動生成 */
       background-image: radial-gradient(#1e293b 30%, transparent 35%);
       background-size: 16px 16px;
       background-repeat: repeat-y;
@@ -148,7 +146,8 @@
       50% { opacity: 1; transform: scale(1.05); }
     }
 
-    /* 当たりメッセージボードの絶妙な浮遊感 (タップ操作のために pointer-events を有効化) */
+    /* 当たりメッセージボード of 絶妙な浮遊感 */
+    /* 📌 【改善】シャドウを完全消去し、代わりに極薄いグレーの背景色（bg-slate-100/90）を敷いてフラットに際立たせました */
     .message-board {
       transform: translate(-50%, 20px);
       opacity: 0;
@@ -156,6 +155,7 @@
       pointer-events: auto; /* メッセージボード自体へのタップも判定に入れます */
       cursor: pointer;
       z-index: 40;
+      box-shadow: none !important;
     }
 
     .message-board.show {
@@ -188,12 +188,14 @@
     /* 最初に戻るボタン（タップ時のブレ防止とブロック防止を強化）
        - transition: none にすることで、消滅時は一瞬でパッと消え、位置のブレを防ぎます。
     */
+    /* 📌 【改善】影（shadow-xl）を完全消去 */
     .return-btn {
       display: none; /* 初期状態は非表示（ブレを物理的に防ぐためにdisplay制御を採用） */
       opacity: 0;
       pointer-events: none;
       transform: translate(-50%, -50%) scale(0.9);
       transition: none;
+      box-shadow: none !important;
     }
     .return-btn.show {
       opacity: 1;
@@ -203,13 +205,10 @@
       transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.2);
     }
 
-    /* 出目のサイズ均一化用の物理ボックス
-       - どんなアスペクト比の画像でも、この 72px 正方形の中心に配置されます。
-       - これにより出目の重心が常に完全に一致し、縦の距離が完璧に均一化されます。
-    */
+    /* 📌 出目のサイズを大きく設計！ (102px) */
     .symbol-box {
-      width: 72px;
-      height: 72px;
+      width: 102px;
+      height: 102px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -252,11 +251,11 @@
   <!-- 全体コンテナ (iPad全画面向けに max-w-4xl にスケールアップ) -->
   <div class="relative w-full max-w-4xl px-4 flex flex-col items-center justify-center">
 
-    <!-- スロットメインセクション -->
+    <!-- スロットメインセクション (一番外枠の線を border: none、影も消去) -->
     <div id="slot-machine" class="reel-container w-full p-8 flex flex-col justify-between transition-all duration-300 cursor-pointer">
       
-      <!-- リール窓部分 (インナーシャドウを施し、白と同化する錯覚を完全にシャットアウト。ボーダーを外し内寸を正確に300px固定) -->
-      <div class="reel-window w-full flex justify-between bg-white rounded-2xl px-4 relative shadow-[inset_0_2px_12px_rgba(0,0,0,0.04)]" id="reels-wrapper">
+      <!-- 📌 【改善】リール窓部分 (インナーシャドウを完全に消去。内寸を正確に360px固定) -->
+      <div class="reel-window w-full flex justify-between bg-white rounded-2xl px-4 relative" id="reels-wrapper">
         
         <!-- リール 1 -->
         <div class="flex-1 h-full overflow-hidden relative" id="reel-container-0">
@@ -286,10 +285,10 @@
         </div>
 
         <!-- リザルト時、リールをタップした際に出てくる「TOPへ戻る」ボタン (z-index: 40) 
-             - 表示崩れバグを100%防止する「flex-shrink-0」および高精度パスにアップデート
+             📌 【改善】シャドウ（shadow-xl）を完全消去
         -->
-        <button id="return-top-btn" class="return-btn absolute top-1/2 left-1/2 z-40 bg-neutral-900 text-white font-bold text-base py-3 px-6 rounded-full shadow-xl border border-neutral-800 flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <button id="return-top-btn" class="return-btn absolute top-1/2 left-1/2 z-40 bg-neutral-900 text-white font-bold text-base py-3 px-6 rounded-full border border-neutral-800 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
           </svg>
           TOPへ戻る
@@ -310,7 +309,8 @@
     </div>
 
     <!-- 当たりテキストエリア（リール直下に絶対に重なるフローティングバッジ） -->
-    <div id="message-board" class="message-board absolute left-1/2 bottom-12 bg-white/95 backdrop-blur-md px-8 py-4 rounded-full shadow-[0_20px_40px_rgba(0,0,0,0.08)] border border-slate-100 text-center">
+    <!-- 📌 【改善】シャドウ（shadow-[...]）を完全消去、代わりに bg-slate-100/95 を設定してフラットに視認性を確保 -->
+    <div id="message-board" class="message-board absolute left-1/2 bottom-12 bg-slate-100/95 backdrop-blur-md px-8 py-4 rounded-full border border-slate-200 text-center">
       <span id="result-text" class="text-neutral-900 font-extrabold text-xl tracking-wide">
         <!-- 「当たり！【Cherry】」等がここに動的挿入 -->
       </span>
@@ -320,12 +320,13 @@
 
   <!-- ==================== 設定ダイアログモーダル ==================== -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
-    <!-- 背景ぼかし -->
+    <!-- BACKGROUNDぼかし -->
     <div class="absolute inset-0 modal-backdrop" id="modal-backdrop-trigger"></div>
     
-    <!-- モーダルコンテンツ -->
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 relative z-10 transform scale-95 opacity-0 transition-all duration-300" id="modal-card">
-      <div class="flex justify-between items-center mb-5">
+    <!-- モーダルコンテンツ (線を排除し、丸みと極めて控えめなフラットデザインに) -->
+    <!-- 📌 【改善】シャドウ（shadow-2xl）を完全消去 -->
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-8 relative z-10 transform scale-95 opacity-0 transition-all duration-300 mx-4" id="modal-card">
+      <div class="flex justify-between items-center mb-6">
         <h3 class="text-xl font-black text-neutral-900 flex items-center gap-2">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
@@ -340,11 +341,12 @@
       </div>
 
       <!-- 出目ごとの設定スライダー/インプットリスト -->
-      <div class="space-y-4 mb-6" id="settings-items-list">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6" id="settings-items-list">
         <!-- JavaScriptで動的に追加されます -->
       </div>
 
       <!-- 操作ボタンエリア -->
+      <!-- 📌 【改善】シャドウ（shadow-md）を完全消去 -->
       <div class="space-y-2">
         <button id="reset-counts-btn" class="w-full bg-amber-50 text-amber-700 font-bold py-3 rounded-xl text-xs hover:bg-amber-100 transition-colors border border-amber-200/50 flex items-center justify-center gap-1.5 transition-all">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -352,7 +354,7 @@
           </svg>
           <span id="reset-counts-label">現在の獲得カウントをリセット</span>
         </button>
-        <button id="save-settings-btn" class="w-full bg-neutral-900 text-white font-bold py-3 rounded-xl text-sm hover:bg-black transition-colors shadow-md">
+        <button id="save-settings-btn" class="w-full bg-neutral-900 text-white font-bold py-3 rounded-xl text-sm hover:bg-black transition-colors">
           設定を保存して閉じる
         </button>
         <button id="global-reset-btn" class="w-full text-neutral-400 font-medium py-2 rounded-xl text-xs hover:text-neutral-600 transition-colors text-center">
@@ -446,6 +448,55 @@
     let limits = { ...DEFAULT_LIMITS };
     let counts = { cherry: 0, suica: 0, bar: 0, seven: 0 };
 
+    // 各リールごとに完全にシャッフルされた回転用ランダムシンボル配列を保存するバッファ
+    let reelSpinArrays = [[], [], []];
+
+    // ==========================================
+    // 3. UIエレメント用グローバル参照変数（初期化エラー防止）
+    // ==========================================
+    let slotMachine, returnTopBtn, messageBoard, resultText, fxCanvas, ctx;
+    let openSettingsBtn, settingsModal, modalBackdropTrigger, modalX, modalCard;
+    let settingsItemsList, saveSettingsBtn, resetCountsBtn, globalResetBtn, resetCountsLabel, globalResetLabel;
+    let reelStrips = [];
+
+    // 初期の「TAP」「THE」「SCREEN」テキストスプライトを設定
+    const initialWords = ["TAP", "THE", "SCREEN"];
+
+    // 配列シャッフル関数 (自然なドラム回転感を作るためのキーアイテム)
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // ==========================================
+    // 4. 抽選（ロジック）
+    // ==========================================
+    function lottery() {
+      const candidates = [];
+      Object.keys(limits).forEach(key => {
+        const remaining = limits[key] - counts[key];
+        if (remaining > 0) {
+          candidates.push(key);
+        }
+      });
+
+      if (candidates.length === 0) {
+        return null; // ハズレまたはリセット推奨
+      }
+
+      // 前兆フラグのチェック
+      if (isAuraActive && candidates.includes('seven')) {
+        return 'seven';
+      }
+
+      // 通常抽選（候補からランダムに決定）
+      const randomIndex = Math.floor(Math.random() * candidates.length);
+      return candidates[randomIndex];
+    }
+
     // ストレージからロード
     function loadData() {
       const savedLimits = localStorage.getItem('slot_limits_v2');
@@ -461,7 +512,7 @@
     }
 
     // ==========================================
-    // 3. 救済用SVG描画ジェネレータ (ローカル画像ロード失敗時に発動)
+    // 5. 救済用SVG描画ジェネレータ
     // ==========================================
     function getFallbackSVG(key) {
       switch(key) {
@@ -499,68 +550,18 @@
       }
     }
 
-    // ==========================================
-    // 4. UIエレメント of 取得
-    // ==========================================
-    const slotMachine = document.getElementById('slot-machine');
-    const returnTopBtn = document.getElementById('return-top-btn');
-    const messageBoard = document.getElementById('message-board');
-    const resultText = document.getElementById('result-text');
-    const fxCanvas = document.getElementById('fx-canvas');
-    
-    // 設定モーダル関連
-    const openSettingsBtn = document.getElementById('open-settings-btn');
-    const settingsModal = document.getElementById('settings-modal');
-    const modalBackdropTrigger = document.getElementById('modal-backdrop-trigger');
-    const modalX = document.getElementById('close-settings-x');
-    const modalCard = document.getElementById('modal-card');
-    const settingsItemsList = document.getElementById('settings-items-list');
-    const saveSettingsBtn = document.getElementById('save-settings-btn');
-    const resetCountsBtn = document.getElementById('reset-counts-btn');
-    const resetCountsLabel = document.getElementById('reset-counts-label');
-    const globalResetBtn = document.getElementById('global-reset-btn');
-    const globalResetLabel = document.getElementById('global-reset-label');
-
-    // ==========================================
-    // 5. スロット初期構築 & レンダリング (リール個別対応)
-    // ==========================================
-    const reelStrips = [
-      document.getElementById('reel-strip-0'),
-      document.getElementById('reel-strip-1'),
-      document.getElementById('reel-strip-2')
-    ];
-
-    // 初期の「TAP」「THE」「SCREEN」テキストスプライトを設定
-    const initialWords = ["TAP", "THE", "SCREEN"];
-
-    // 境界画像の適用
-    const divider0 = document.getElementById('divider-0');
-    const divider1 = document.getElementById('divider-1');
-    if (ASSETS.divider) {
-      const img = new Image();
-      img.src = ASSETS.divider;
-      img.onload = () => {
-        // 画像が読み込めたら、CSSのフォールバック指定（グラデーションやリピートサイズ）を確実に上書きしてクリーンアップします
-        [divider0, divider1].forEach(div => {
-          div.style.backgroundImage = `url(${ASSETS.divider})`;
-          div.style.backgroundSize = "contain";
-          div.style.backgroundRepeat = "no-repeat";
-          div.style.backgroundColor = "transparent";
-        });
-      };
-    }
-
-    // 各リールごとに個別レンダリングする関数
-    function buildSingleReel(index, stateOverride = null) {
+    // 高さ 120px 基準に各リールを最適化レンダリング
+    function buildSingleReel(index, stateOverride = null, customSymbolList = null) {
       const strip = reelStrips[index];
+      if (!strip) return;
       strip.innerHTML = '';
       const targetState = stateOverride || currentState;
 
       if (targetState === States.IDLE) {
-        // 初期状態：中央（2段目）に「TAP」「THE」「SCREEN」を表示。上下段（1段目、3段目）は純白の空白セルにする。
+        // 初期状態：「TAP」「THE」「SCREEN」を表示。上下段は純白の空白セルにする。
         for (let r = 0; r < 3; r++) {
           const cell = document.createElement('div');
-          cell.className = "h-[100px] w-full flex items-center justify-center";
+          cell.className = "h-[120px] w-full flex items-center justify-center"; // 120px Y軸
           
           if (r === 1) {
             // 中段にのみテキストを浮かび上がらせる
@@ -573,7 +574,7 @@
         }
         strip.style.transform = `translateY(0px)`;
       } else if (targetState === States.SPINNING) {
-        // 【回転中】全4種類全てのシンボルを3回繰り返すロングストリップ（計12セル・1200px）を生成
+        // 【回転中】全4種類全てのシンボルを3回繰り返すロングストリップ（計12セル・1440px）を生成
         const allKeys = ['cherry', 'suica', 'bar', 'seven'];
         
         // 各リールごとに並び順をオフセットさせて、すべてのリールで全種類（4種）が満遍なく高速回転
@@ -585,7 +586,7 @@
 
         shuffledKeys.forEach(key => {
           const cell = document.createElement('div');
-          cell.className = "h-[100px] w-full flex items-center justify-center";
+          cell.className = "h-[120px] w-full flex items-center justify-center"; // 120px Y軸
           
           // 一律のバウンディングボックスを定義して重心ズレを完璧に予防
           const box = document.createElement('div');
@@ -617,7 +618,6 @@
         const topSrc = ASSETS.symbols[topKey];
         const bottomSrc = ASSETS.symbols[bottomKey];
 
-        // 1段目: topKey, 2段目: winnerKey, 3段目: bottomKey
         const items = [
           { key: topKey, src: topSrc },
           { key: winnerKey, src: winnerSrc },
@@ -626,13 +626,9 @@
 
         items.forEach((item, rIndex) => {
           const cell = document.createElement('div');
-          cell.className = "h-[100px] w-full flex items-center justify-center";
+          cell.className = "h-[120px] w-full flex items-center justify-center"; // 120px Y軸
           
-          // 一律のバウンディングボックスを定義して重心ズレを完璧に予防
           const box = document.createElement('div');
-          
-          // 【ご要望対応】「中央の出目が止まった時、少しサイズを大きくしてください。」
-          // rIndex === 1（つまり中段・中央の行）のボックスに対して、デフォルトで「少し大きい(center-symbol)」クラスを適用します。
           if (rIndex === 1) {
             box.className = "symbol-box center-symbol";
           } else {
@@ -651,7 +647,7 @@
           cell.appendChild(box);
           strip.appendChild(cell);
         });
-        // ターゲット画像群（上、中、下）がリール窓（300px）にぴったり100pxずつ並ぶように座標を調整
+        // ターゲット画像群が窓にぴったり中央整列するように座標を調整
         strip.style.transform = `translateY(0px)`;
       }
     }
@@ -662,70 +658,6 @@
         buildSingleReel(i);
       }
     }
-
-    // ==========================================
-    // 6. 抽選（ロジック）
-    // ==========================================
-    function lottery() {
-      const candidates = [];
-      Object.keys(limits).forEach(key => {
-        const remaining = limits[key] - counts[key];
-        if (remaining > 0) {
-          candidates.push(key);
-        }
-      });
-
-      if (candidates.length === 0) {
-        return null; // ハズレまたはリセット推奨
-      }
-
-      // 前兆フラグのチェック
-      if (isAuraActive && candidates.includes('seven')) {
-        return 'seven';
-      }
-
-      // 通常抽選（候補からランダムに決定）
-      const randomIndex = Math.floor(Math.random() * candidates.length);
-      return candidates[randomIndex];
-    }
-
-    // ==========================================
-    // 7. スロットのアニメーション＆インタラクション
-    // ==========================================
-
-    // スロットの背景（リール部分）タップ処理
-    slotMachine.addEventListener('click', (e) => {
-      // 設定アイコンクリック時はモーダルを開くので無視する
-      if (e.target.closest('#open-settings-btn')) {
-        return;
-      }
-
-      if (currentState === States.IDLE) {
-        startSpin();
-      } else if (currentState === States.SPINNING) {
-        // 回転中はどこをタップしても即座に自動停止するようにトリガー
-        triggerStop();
-      } else if (currentState === States.RESULT) {
-        // 既に結果が出ている状態
-        returnTopBtn.style.display = 'flex';
-        setTimeout(() => {
-          returnTopBtn.classList.add('show');
-        }, 10);
-      }
-    });
-
-    // リザルト表示ボード（メッセージボード）自体のタップ処理
-    messageBoard.addEventListener('click', (e) => {
-      e.stopPropagation(); // 重複イベント防止
-      if (currentState === States.SPINNING) {
-        triggerStop();
-      } else if (currentState === States.RESULT) {
-        returnTopBtn.style.display = 'flex';
-        setTimeout(() => {
-          returnTopBtn.classList.add('show');
-        }, 10);
-      }
-    });
 
     // スピン開始
     function startSpin() {
@@ -753,7 +685,6 @@
       });
 
       // リールが回り出して少ししてから「TAP!」のテキストを出す演出
-      // リザルトテキストと同じメッセージボード内に、0.6秒遅れてふわりと表示させます
       if (tapTriggerTimeout) clearTimeout(tapTriggerTimeout);
       tapTriggerTimeout = setTimeout(() => {
         if (currentState === States.SPINNING) {
@@ -814,36 +745,37 @@
       }
 
       const meta = SYMBOL_META[selectedWinner];
-      const isRare = meta.isRare;
+      const isRare = meta ? meta.isRare : false; // 万が一の安全フォールバック
       
       // リザルトテキストと同じ場所に結果を表示
-      if (isRare) {
-        resultText.innerHTML = `大当たり！ <span style="color: ${meta.color};">【${meta.displayName}】</span>`;
-        startCelebrationFX(true);
-      } else {
-        resultText.innerHTML = `当たり！ <span style="color: ${meta.color};">【${meta.displayName}】</span>`;
-        startCelebrationFX(false);
-      }
+      if (meta) {
+        if (isRare) {
+          resultText.innerHTML = `大当たり！ <span style="color: ${meta.color};">【${meta.displayName}】</span>`;
+          startCelebrationFX(true);
+        } else {
+          resultText.innerHTML = `当たり！ <span style="color: ${meta.color};">【${meta.displayName}】</span>`;
+          startCelebrationFX(false);
+        }
 
-      // 【ご要望対応】「3つそろったときに中央の出目を個別で現在のサイズから95%→105%（ここで止める）の伸縮アニメーション」
-      // 「105%で止めた時、出目の周りに色ごとの光彩が欲しいです。（ここに色を設定できるようにしてください）」
-      // 左リール ➔ 中リール ➔ 右リールの順番に、150msずらしながら伸縮させて光彩をまとわせます。
-      for (let i = 0; i < 3; i++) {
-        const strip = reelStrips[i];
-        if (strip && strip.children[1]) {
-          const centerCell = strip.children[1];
-          const box = centerCell.querySelector('.symbol-box');
-          if (box) {
-            // JSからCSS変数「--glow-color」に、設定された固有色を流し込みます。
-            box.style.setProperty('--glow-color', meta.glowColor);
-            
-            // 一度 95%（scale 0.95）を即座に適用し、時間差で伸縮アニメーションクラスを付与
-            box.style.transform = 'scale(0.95)';
-            box.classList.remove('center-symbol'); // 通常の少し大きめクラスを外す
-            
-            setTimeout(() => {
-              box.classList.add('symbol-win-animate');
-            }, i * 150); // 左(0ms) ➔ 中(150ms) ➔ 右(300ms) で順次起動
+        // 「3つそろったときに中央の出目を個別で現在のサイズから95%→105%（ここで止める）の伸縮アニメーション」
+        // 「105%で止めた時、出目の周りに色ごとの光彩が欲しいです。」
+        for (let i = 0; i < 3; i++) {
+          const strip = reelStrips[i];
+          if (strip && strip.children[1]) {
+            const centerCell = strip.children[1];
+            const box = centerCell.querySelector('.symbol-box');
+            if (box) {
+              // CSSのカスタム変数「--glow-color」に設定された固有のネオンカラーを挿入
+              box.style.setProperty('--glow-color', meta.glowColor);
+              
+              // 一度 95%（scale 0.95）を即座に適用し、時間差で伸縮アニメーションクラスを付与
+              box.style.transform = 'scale(0.95)';
+              box.classList.remove('center-symbol'); // デフォルトの中央少し大きめクラスを一度除去
+              
+              setTimeout(() => {
+                box.classList.add('symbol-win-animate');
+              }, i * 150); // 左(0ms) ➔ 中(150ms) ➔ 右(300ms) のタイムラグ
+            }
           }
         }
       }
@@ -853,38 +785,18 @@
       const remainingSeven = limits.seven - counts.seven;
       if (remainingSeven > 0 && Math.random() < 0.15) {
         isAuraActive = true;
-        slotMachine.classList.add('aura-active');
+        if (slotMachine) slotMachine.classList.add('aura-active');
       } else {
         isAuraActive = false;
-        slotMachine.classList.remove('aura-active');
+        if (slotMachine) slotMachine.classList.remove('aura-active');
       }
     }
 
-    // TOPへ戻る（最初に戻る）
-    returnTopBtn.addEventListener('click', (e) => {
-      e.stopPropagation(); // イベントの重複伝播を防止
-      
-      if (currentState !== States.RESULT) return;
-
-      // タップされた瞬間に即時に物理消去（一瞬でもブレて表示されるバグをCSS transition干渉ごと完全根絶）
-      returnTopBtn.style.display = 'none';
-      returnTopBtn.classList.remove('show');
-
-      currentState = States.IDLE;
-      selectedWinner = null;
-      
-      messageBoard.classList.remove('show');
-      
-      stopAllFX();
-      buildAllReels(); // 最初の「TAP THE SCREEN」リール状態へ巻き戻し
-    });
-
     // ==========================================
-    // 8. 特殊エフェクト（Canvas 紙吹雪 ＆ キラキラ）
+    // 6. 特殊エフェクト（Canvas 紙吹雪 ＆ キラキラ）
     // ==========================================
     let particles = [];
-    let animationFrameId = null;
-    const ctx = fxCanvas.getContext('2d');
+    let animationFrameIdFX = null;
 
     // キャッシュされたパーティクル画像テクスチャ
     const particleTextures = {};
@@ -902,11 +814,11 @@
 
     // Canvas のリサイズ処理
     function resizeCanvas() {
+      if (!fxCanvas) return;
       fxCanvas.width = window.innerWidth;
       fxCanvas.height = window.innerHeight;
     }
     window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
 
     // 落下紙吹雪クラス (アップロード画像テクスチャ対応)
     class Particle {
@@ -954,6 +866,7 @@
       }
 
       draw() {
+        if (!ctx) return;
         ctx.save();
         ctx.translate(this.x, this.y);
         ctx.rotate((this.rotation * Math.PI) / 180);
@@ -973,7 +886,7 @@
     }
 
     // 輝くキラキラクラス (アップロード画像テクスチャ対応)
-    // 【仕様改善】最初は見えない（アルファ0・サイズ0）状態からスタートし、素早くフェードイン＆スケールインしたのちフェードアウトします
+    // 最初は見えない（アルファ0・サイズ0）状態からスタートし、素早くフェードイン＆スケールインしたのちフェードアウトします
     class StarSparkle {
       constructor(x, y) {
         this.x = x;
@@ -1010,12 +923,12 @@
         } else {
           const ratio = (this.progress - 0.25) / 0.75; // 0.0 〜 1.0
           this.alpha = 1 - ratio; // 1.0 〜 0.0
-          this.size = this.targetSize; // サイズはキープ
+          this.size = this.targetSize; // サイズ is キーポ
         }
       }
 
       draw() {
-        if (this.progress >= 1 || this.alpha <= 0) return;
+        if (this.progress >= 1 || this.alpha <= 0 || !ctx) return;
         ctx.save();
         ctx.translate(this.x, this.y);
         ctx.rotate(this.angle);
@@ -1060,7 +973,7 @@
 
       // キラキラ（StarSparkle）はどちらでも生成（レア時は豪華に30個、ノーマル時は15個）
       const starCount = isRare ? 30 : 15;
-      const rect = slotMachine.getBoundingClientRect();
+      const rect = slotMachine ? slotMachine.getBoundingClientRect() : { left: 0, width: window.innerWidth, top: 0, height: window.innerHeight };
       for (let i = 0; i < starCount; i++) {
         const rx = rect.left + Math.random() * rect.width;
         const ry = rect.top + Math.random() * rect.height;
@@ -1068,6 +981,7 @@
       }
 
       function animLoop() {
+        if (!ctx) return;
         ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
         
         for (let i = particles.length - 1; i >= 0; i--) {
@@ -1096,102 +1010,123 @@
           }
         }
 
-        animationFrameId = requestAnimationFrame(animLoop);
+        animationFrameIdFX = requestAnimationFrame(animLoop);
       }
 
       animLoop();
     }
 
-    // エフェクトをクリアするための stopAllFX 関数
+    // エ非表示をクリアするための stopAllFX 関数
     function stopAllFX() {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-        animationFrameId = null;
+      if (animationFrameIdFX) {
+        cancelAnimationFrame(animationFrameIdFX);
+        animationFrameIdFX = null;
       }
-      ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      if (ctx && fxCanvas) {
+        ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      }
       particles = [];
     }
 
     // ==========================================
-    // 9. 設定モーダルロジック (2ステップ認証リセット)
+    // 7. 設定モーダルアクション関数
     // ==========================================
-    let resetConfirmState = false;
-    let globalResetConfirmState = false;
-
-    // リセットボタンの状態を完全に初期状態に戻すヘルパー関数
     function restoreResetButtons() {
       resetConfirmState = false;
-      resetCountsBtn.classList.remove('bg-red-50', 'text-red-700', 'border-red-200');
-      resetCountsBtn.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200/50');
-      resetCountsLabel.innerText = "現在の獲得カウントをリセット";
+      if (resetCountsBtn) {
+        resetCountsBtn.classList.remove('bg-red-50', 'text-red-700', 'border-red-200');
+        resetCountsBtn.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200/50');
+      }
+      if (resetCountsLabel) {
+        resetCountsLabel.innerText = "現在の獲得カウントをリセット";
+      }
 
       globalResetConfirmState = false;
-      globalResetBtn.classList.remove('text-red-600', 'font-black');
-      globalResetBtn.classList.add('text-neutral-400', 'font-medium');
-      globalResetLabel.innerText = "すべてのデータを工場出荷時に戻す";
+      if (globalResetBtn) {
+        globalResetBtn.classList.remove('text-red-600', 'font-black');
+        globalResetBtn.classList.add('text-neutral-400', 'font-medium');
+      }
+      if (globalResetLabel) {
+        globalResetLabel.innerText = "すべてのデータを工場出荷時に戻す";
+      }
     }
 
     function openSettings() {
-      // 開いた際にリセットボタンの状態をリフレッシュ
       restoreResetButtons();
-      settingsItemsList.innerHTML = '';
-      
-      Object.keys(limits).forEach(key => {
-        const meta = SYMBOL_META[key];
-        const iconSrc = ASSETS.symbols[key];
+      if (settingsItemsList) {
+        settingsItemsList.innerHTML = '';
+        
+        Object.keys(limits).forEach(key => {
+          const meta = SYMBOL_META[key];
+          const iconSrc = ASSETS.symbols[key];
 
-        const itemRow = document.createElement('div');
-        itemRow.className = "flex items-center gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-100";
+          const itemRow = document.createElement('div');
+          itemRow.className = "flex items-center gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-100";
 
-        itemRow.innerHTML = `
-          <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center p-1 border border-slate-100 shadow-sm flex-shrink-0 relative overflow-hidden">
-            <img src="${iconSrc}" class="max-w-full max-h-full object-contain" alt="${meta.displayName}">
-          </div>
-          <div class="flex-grow">
-            <div class="flex justify-between items-center mb-1">
-              <span class="text-xs font-black text-neutral-800">${meta.displayName}</span>
-              <span class="text-xs font-bold text-neutral-500">
-                獲得: <span class="text-neutral-900 font-extrabold text-sm">${counts[key]}</span> / <span id="label-${key}">${limits[key]}</span> 回
-              </span>
+          itemRow.innerHTML = `
+            <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center p-1 border border-slate-100 shadow-sm flex-shrink-0 relative overflow-hidden">
+              <img src="${iconSrc}" class="max-w-full max-h-full object-contain" alt="${meta.displayName}">
             </div>
-            <div class="flex items-center gap-3">
-              <input type="range" id="range-${key}" min="0" max="100" value="${limits[key]}" class="w-full accent-neutral-900 cursor-pointer h-1.5 bg-slate-200 rounded-lg appearance-none">
+            <div class="flex-grow">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-black text-neutral-800">${meta.displayName}</span>
+                <span class="text-xs font-bold text-neutral-500">
+                  獲得: <span class="text-neutral-900 font-extrabold text-sm">${counts[key]}</span> / <span id="label-${key}">${limits[key]}</span> 回
+                </span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input type="range" id="range-${key}" min="0" max="100" value="${limits[key]}" class="w-full accent-neutral-900 cursor-pointer h-1.5 bg-slate-200 rounded-lg appearance-none">
+              </div>
             </div>
-          </div>
-        `;
-        settingsItemsList.appendChild(itemRow);
+          `;
+          settingsItemsList.appendChild(itemRow);
 
-        // 設定画面内の画像エラーフォールバック
-        const img = itemRow.querySelector('img');
-        img.onerror = () => {
-          img.remove();
-          const fallbackContainer = itemRow.querySelector('.w-12');
-          fallbackContainer.innerHTML = getFallbackSVG(key);
-        };
+          // 設定画面内の画像エラーフォールバック
+          const img = itemRow.querySelector('img');
+          if (img) {
+            img.onerror = () => {
+              img.remove();
+              const fallbackContainer = itemRow.querySelector('.w-12');
+              if (fallbackContainer) {
+                fallbackContainer.innerHTML = getFallbackSVG(key);
+              }
+            };
+          }
 
-        const rangeInput = itemRow.querySelector(`#range-${key}`);
-        const valueLabel = itemRow.querySelector(`#label-${key}`);
-        rangeInput.addEventListener('input', (e) => {
-          valueLabel.innerText = e.target.value;
+          const rangeInput = itemRow.querySelector(`#range-${key}`);
+          const valueLabel = itemRow.querySelector(`#label-${key}`);
+          if (rangeInput && valueLabel) {
+            rangeInput.addEventListener('input', (e) => {
+              valueLabel.innerText = e.target.value;
+            });
+          }
         });
-      });
+      }
 
-      settingsModal.classList.remove('hidden');
+      if (settingsModal) {
+        settingsModal.classList.remove('hidden');
+      }
       setTimeout(() => {
-        modalCard.classList.remove('scale-95', 'opacity-0');
-        modalCard.classList.add('scale-100', 'opacity-100');
+        if (modalCard) {
+          modalCard.classList.remove('scale-95', 'opacity-0');
+          modalCard.classList.add('scale-100', 'opacity-100');
+        }
       }, 50);
     }
 
     function closeSettings() {
-      modalCard.classList.remove('scale-100', 'opacity-100');
-      modalCard.classList.add('scale-95', 'opacity-0');
+      if (modalCard) {
+        modalCard.classList.remove('scale-100', 'opacity-100');
+        modalCard.classList.add('scale-95', 'opacity-0');
+      }
       setTimeout(() => {
-        settingsModal.classList.add('hidden');
+        if (settingsModal) {
+          settingsModal.classList.add('hidden');
+        }
       }, 250);
     }
 
-    saveSettingsBtn.addEventListener('click', () => {
+    function saveSettingsAction() {
       Object.keys(limits).forEach(key => {
         const slider = document.getElementById(`range-${key}`);
         if (slider) {
@@ -1200,90 +1135,209 @@
       });
       saveData();
       closeSettings();
-    });
+    }
 
-    // 獲得カウントのみリセット (Iframe制限を完全に回避する2ステップ確認処理)
-    resetCountsBtn.addEventListener('click', () => {
-      if (!resetConfirmState) {
-        resetConfirmState = true;
-        resetCountsLabel.innerText = "本当にリセットしますか？ (もう一度タップ)";
-        resetCountsBtn.classList.remove('bg-amber-50', 'text-amber-700', 'border-amber-200/50');
-        resetCountsBtn.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
-        
-        // 4秒間経過したらタイムアウトで元の表示に安全に復元する
-        setTimeout(() => {
-          if (resetConfirmState) {
-            resetConfirmState = false;
-            resetCountsLabel.innerText = "現在の獲得カウントをリセット";
-            resetCountsBtn.classList.remove('bg-red-50', 'text-red-700', 'border-red-200');
-            resetCountsBtn.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200/50');
-          }
-        }, 4000);
-      } else {
-        // 2回目の連続タップで確実にクリアを実行
-        Object.keys(counts).forEach(key => counts[key] = 0);
-        saveData();
-        
-        // 元の状態へ表示を戻す
-        resetConfirmState = false;
-        resetCountsLabel.innerText = "現在の獲得カウントをリセット";
+    function resetCountsAction() {
+      Object.keys(counts).forEach(key => counts[key] = 0);
+      saveData();
+      
+      // 元の状態へ表示を戻す
+      resetConfirmState = false;
+      if (resetCountsBtn) {
         resetCountsBtn.classList.remove('bg-red-50', 'text-red-700', 'border-red-200');
         resetCountsBtn.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200/50');
-        
-        // モーダル内のリストを即時リフレッシュして最新の 0 を表示
-        openSettings();
       }
-    });
+      if (resetCountsLabel) {
+        resetCountsLabel.innerText = "現在の獲得カウントをリセット";
+      }
+      
+      openSettings();
+    }
 
-    // 完全工場出荷初期化 (2ステップ確認処理)
-    globalResetBtn.addEventListener('click', () => {
-      if (!globalResetConfirmState) {
-        globalResetConfirmState = true;
-        globalResetLabel.innerText = "本当に全リセットしますか？ (もう一度タップ)";
-        globalResetBtn.classList.remove('text-neutral-400', 'font-medium');
-        globalResetBtn.classList.add('text-red-600', 'font-black');
-        
-        setTimeout(() => {
-          if (globalResetConfirmState) {
-            globalResetConfirmState = false;
-            globalResetLabel.innerText = "すべてのデータを工場出荷時に戻す";
-            globalResetBtn.classList.remove('text-red-600', 'font-black');
-            globalResetBtn.classList.add('text-neutral-400', 'font-medium');
-          }
-        }, 4000);
-      } else {
-        // すべて初期化
-        localStorage.removeItem('slot_limits_v2');
-        localStorage.removeItem('slot_counts_v2');
-        limits = { ...DEFAULT_LIMITS };
-        counts = { cherry: 0, suica: 0, bar: 0, seven: 0 };
-        isAuraActive = false;
-        slotMachine.classList.remove('aura-active');
-        
-        currentState = States.IDLE;
-        selectedWinner = null;
+    function globalResetAction() {
+      localStorage.removeItem('slot_limits_v2');
+      localStorage.removeItem('slot_counts_v2');
+      limits = { ...DEFAULT_LIMITS };
+      counts = { cherry: 0, suica: 0, bar: 0, seven: 0 };
+      isAuraActive = false;
+      if (slotMachine) slotMachine.classList.remove('aura-active');
+      
+      currentState = States.IDLE;
+      selectedWinner = null;
+      if (returnTopBtn) {
         returnTopBtn.classList.remove('show');
         returnTopBtn.style.display = 'none';
-        messageBoard.classList.remove('show');
-        stopAllFX();
-        buildAllReels();
-        
-        closeSettings();
       }
-    });
-
-    openSettingsBtn.addEventListener('click', openSettings);
-    modalX.addEventListener('click', closeSettings);
-    modalBackdropTrigger.addEventListener('click', closeSettings);
-
-    // ==========================================
-    // 10. アプリ起動初期化
-    // ==========================================
-    window.onload = function() {
-      loadData();
-      preloadParticleTextures(); // 紙吹雪とキラキラ画像のプリロード
+      if (messageBoard) {
+        messageBoard.classList.remove('show');
+      }
+      stopAllFX();
       buildAllReels();
-    };
+      
+      closeSettings();
+    }
+
+    // DOM読み込み完了後にバインドする完全デバッグ初期化
+    window.addEventListener('DOMContentLoaded', () => {
+      // エレメントを安全に取得
+      slotMachine = document.getElementById('slot-machine');
+      returnTopBtn = document.getElementById('return-top-btn');
+      messageBoard = document.getElementById('message-board');
+      resultText = document.getElementById('result-text');
+      fxCanvas = document.getElementById('fx-canvas');
+
+      // ここで安全に 2D コンテキストを取得（初期化エラーを100%防止）
+      if (fxCanvas) {
+        ctx = fxCanvas.getContext('2d');
+      }
+
+      openSettingsBtn = document.getElementById('open-settings-btn');
+      settingsModal = document.getElementById('settings-modal');
+      modalBackdropTrigger = document.getElementById('modal-backdrop-trigger');
+      modalX = document.getElementById('close-settings-x');
+      modalCard = document.getElementById('modal-card');
+      settingsItemsList = document.getElementById('settings-items-list');
+      saveSettingsBtn = document.getElementById('save-settings-btn');
+      resetCountsBtn = document.getElementById('reset-counts-btn');
+      resetCountsLabel = document.getElementById('reset-counts-label');
+      globalResetBtn = document.getElementById('global-reset-btn');
+      globalResetLabel = document.getElementById('global-reset-label');
+
+      reelStrips.push(document.getElementById('reel-strip-0'));
+      reelStrips.push(document.getElementById('reel-strip-1'));
+      reelStrips.push(document.getElementById('reel-strip-2'));
+
+      // スロット全体のタップ（始動）
+      if (slotMachine) {
+        slotMachine.addEventListener('click', (e) => {
+          if (e.target.closest('#open-settings-btn') || e.target.closest('#return-top-btn')) {
+            return;
+          }
+
+          if (currentState === States.IDLE) {
+            startSpin();
+          } else if (currentState === States.SPINNING) {
+            triggerStop();
+          } else if (currentState === States.RESULT) {
+            if (returnTopBtn) {
+              returnTopBtn.style.display = 'flex';
+              setTimeout(() => {
+                returnTopBtn.classList.add('show');
+              }, 10);
+            }
+          }
+        });
+      }
+
+      // メッセージボードタップ
+      if (messageBoard) {
+        messageBoard.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (currentState === States.SPINNING) {
+            triggerStop();
+          } else if (currentState === States.RESULT) {
+            if (returnTopBtn) {
+              returnTopBtn.style.display = 'flex';
+              setTimeout(() => {
+                returnTopBtn.classList.add('show');
+              }, 10);
+            }
+          }
+        });
+      }
+
+      // TOPへ戻る
+      if (returnTopBtn) {
+        returnTopBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (currentState !== States.RESULT) return;
+
+          returnTopBtn.style.display = 'none';
+          returnTopBtn.classList.remove('show');
+
+          currentState = States.IDLE;
+          selectedWinner = null;
+          if (messageBoard) messageBoard.classList.remove('show');
+          stopAllFX();
+          buildAllReels();
+        });
+      }
+
+      // 設定モーダルの各バインド
+      if (openSettingsBtn) openSettingsBtn.addEventListener('click', openSettings);
+      if (modalX) modalX.addEventListener('click', closeSettings);
+      if (modalBackdropTrigger) modalBackdropTrigger.addEventListener('click', closeSettings);
+      if (saveSettingsBtn) saveSettingsBtn.addEventListener('click', saveSettingsAction);
+
+      // 獲得カウントのみリセット (2ステップ確認処理)
+      if (resetCountsBtn) {
+        resetCountsBtn.addEventListener('click', () => {
+          if (!resetConfirmState) {
+            resetConfirmState = true;
+            if (resetCountsLabel) {
+              resetCountsLabel.innerText = "本当にリセットしますか？ (もう一度タップ)";
+            }
+            if (resetCountsBtn) {
+              resetCountsBtn.classList.remove('bg-amber-50', 'text-amber-700', 'border-amber-200/50');
+              resetCountsBtn.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+            }
+            
+            setTimeout(() => {
+              if (resetConfirmState) {
+                resetConfirmState = false;
+                if (resetCountsLabel) {
+                  resetCountsLabel.innerText = "現在の獲得カウントをリセット";
+                }
+                if (resetCountsBtn) {
+                  resetCountsBtn.classList.remove('bg-red-50', 'text-red-700', 'border-red-200');
+                  saveData(); // 追加確保
+                  resetCountsBtn.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200/50');
+                }
+              }
+            }, 4000);
+          } else {
+            resetCountsAction();
+          }
+        });
+      }
+
+      // 完全工場出荷初期化 (2ステップ確認処理)
+      if (globalResetBtn) {
+        globalResetBtn.addEventListener('click', () => {
+          if (!globalResetConfirmState) {
+            globalResetConfirmState = true;
+            if (globalResetLabel) {
+              globalResetLabel.innerText = "本当に全リセットしますか？ (もう一度タップ)";
+            }
+            if (globalResetBtn) {
+              globalResetBtn.classList.remove('text-neutral-400', 'font-medium');
+              globalResetBtn.classList.add('text-red-600', 'font-black');
+            }
+            
+            setTimeout(() => {
+              if (globalResetConfirmState) {
+                globalResetConfirmState = false;
+                if (globalResetLabel) {
+                  globalResetLabel.innerText = "すべてのデータを工場出荷時に戻す";
+                }
+                if (globalResetBtn) {
+                  globalResetBtn.classList.remove('text-red-600', 'font-black');
+                  globalResetBtn.classList.add('text-neutral-400', 'font-medium');
+                }
+              }
+            }, 4000);
+          } else {
+            globalResetAction();
+          }
+        });
+      }
+
+      // データのロードと初期構築
+      loadData();
+      preloadParticleTextures();
+      buildAllReels();
+      resizeCanvas();
+    });
   </script>
 </body>
 </html>
