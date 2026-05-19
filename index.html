@@ -25,9 +25,24 @@
       border-radius: 32px;
       box-shadow: none !important;
       z-index: 20;
+      transition: background-color 0.5s ease;
     }
 
-    /* 📌 背景点滅アニメーション(aura-active, red-glow)はご要望により完全に消去しました */
+    /* 前兆時の赤オーラアニメーション */
+    /* 📌 影（シャドウ）を一切使わず、真っ白な背景がじわりと薄い赤前兆（#fee2e2）へ美しく点滅するフラットなオーラ演出 */
+    .aura-active {
+      animation: red-glow 1.8s infinite ease-in-out;
+      border: none !important;
+    }
+
+    @keyframes red-glow {
+      0%, 100% {
+        background-color: #ffffff;
+      }
+      50% {
+        background-color: #fee2e2; 
+      }
+    }
 
     /* 📌 リール窓の縦幅を 360px（1マス120px×3行）に完全に固定して大画面化 */
     .reel-window {
@@ -411,6 +426,14 @@
       seven: 20
     };
 
+    // 📌 リール配列の定義（リール0, 1, 2それぞれのドラム上の並び順）
+    // 揃ったときに上下の絵柄がバラバラ（ユニーク）になるように順序を別々に設計しています。
+    const REEL_STRIPS_DATA = [
+      ['cherry', 'seven', 'suica', 'bar', 'cherry', 'suica', 'seven', 'bar'], // 左リール（リール0）
+      ['suica', 'bar', 'seven', 'cherry', 'bar', 'seven', 'suica', 'cherry'], // 中リール（リール1）
+      ['seven', 'cherry', 'bar', 'suica', 'seven', 'suica', 'bar', 'cherry']  // 右リール（リール2）
+    ];
+
     // ==========================================
     // 📌 救済用SVG描画ジェネレータ
     // ==========================================
@@ -677,9 +700,24 @@
         const winnerKey = selectedWinner || 'cherry';
         const winnerSrc = ASSETS.symbols[winnerKey];
 
-        const keys = Object.keys(ASSETS.symbols);
-        const topKey = keys[(keys.indexOf(winnerKey) + 1) % keys.length];
-        const bottomKey = keys[(keys.indexOf(winnerKey) + 2) % keys.length];
+        // 📌 【新ロジック】各リール固有のドラム配列からインデックスと上下シンボルを算出
+        const reelArr = REEL_STRIPS_DATA[index];
+        
+        // 配列内でwinnerKeyに一致する箇所のインデックスを取得
+        const winIdxs = [];
+        reelArr.forEach((key, idx) => {
+          if (key === winnerKey) winIdxs.push(idx);
+        });
+        
+        // 一致する箇所のうち、最初のインデックスを基準点とする（ない場合はフォールバックで0）
+        const winIdx = winIdxs.length > 0 ? winIdxs[0] : 0;
+        
+        // 上段（インデックス -1）と下段（インデックス +1）をドラム状にループ計算
+        const topIdx = (winIdx - 1 + reelArr.length) % reelArr.length;
+        const bottomIdx = (winIdx + 1) % reelArr.length;
+
+        const topKey = reelArr[topIdx];
+        const bottomKey = reelArr[bottomIdx];
 
         const topSrc = ASSETS.symbols[topKey];
         const bottomSrc = ASSETS.symbols[bottomKey];
@@ -741,6 +779,9 @@
       returnTopBtn.style.display = 'none'; 
       messageBoard.classList.remove('show'); 
       stopAllFX();
+
+      // 📌 【SEトリガー】リール始動時の効果音を再生
+      SoundSystem.play('start');
 
       // 各リール個別に4種類の出目を2ループ（計8コマ＝960px）シャッフルして投入
       const baseKeys = ['cherry', 'suica', 'bar', 'seven', 'cherry', 'suica', 'bar', 'seven'];
